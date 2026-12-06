@@ -3,10 +3,17 @@
 import { RiUser3Line } from "@remixicon/react";
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "./AuthProvider";
 
 export default function Navbar() {
-    const isLoggedIn = true;
+    const { status, user, logout } = useAuth()
+    const isLoggedIn = status === "authenticated";
     const [open, setOpen] = useState(false);
+
+    const handleLogout = async () => {
+        await logout()
+        setOpen(false)
+    }
 
     return (
         <header className="w-full border-b border-gray-300 bg-white">
@@ -27,6 +34,7 @@ export default function Navbar() {
                 {isLoggedIn ? (
                     <div className="relative  z-50">
                         <button
+                            onClick={() => setOpen(!open)}
                             aria-label="Profil"
                             className="flex h-10 w-10 items-center cursor-pointer justify-center rounded-full bg-indigo-100 text-indigo-600 transition hover:bg-indigo-200"
                         >
@@ -41,6 +49,7 @@ export default function Navbar() {
                                 {user?.name}
                             </span>
                             <button
+                                onClick={handleLogout}
                                 className="w-full text-left block rounded px-2 py-1 text-red-600 hover:bg-red-50"
                             >
                                 Odjavi se

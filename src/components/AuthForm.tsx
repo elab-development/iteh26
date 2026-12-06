@@ -3,12 +3,14 @@
 import { SyntheticEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/components/AuthProvider"
 
 type Mode = "login" | "register";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
 
     const router = useRouter()
+    const { refresh } = useAuth()
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -49,6 +51,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             return
         }
         router.refresh()
+        await refresh()
         router.push("/")
 
     }
