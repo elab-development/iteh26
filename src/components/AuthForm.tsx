@@ -1,11 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { SyntheticEvent, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation"
 
 type Mode = "login" | "register";
 
 export default function AuthForm({ mode }: { mode: Mode }) {
+
+    const router = useRouter()
+
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [pwd, setPwd] = useState("");
 
     const [err, setErr] = useState("");
     const [loading, setLoading] = useState(false);
@@ -15,6 +22,36 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         mode === "login"
             ? (["Niste registrovani?", "Registruj se", "/register"] as const)
             : (["Već imate nalog?", "Prijavi se", "/login"] as const);
+
+    //SUBMIT
+    const handleSubmit = async (e: SyntheticEvent) => {
+        e.preventDefault();
+
+
+        const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register"
+        const body = mode === "login" ? { email, password: pwd } : { name, email, password: pwd }
+
+        const res = await fetch(endpoint, {
+            method: "POST",
+            credentials: "include", //dozvoljava da na backu postavimo cookie
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+        })
+
+        if (!res.ok) {
+            let data;
+            try {
+                data = await res.json()
+            } catch {
+                data = "Unknown error code"
+            }
+            setErr("Greska pri autentifikaciji" + (data as string))
+            return
+        }
+        router.refresh()
+        router.push("/")
+
+    }
 
     return (
         <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
@@ -31,7 +68,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             </div>
 
             <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                <form className="space-y-6">
+                <form className="space-y-6" onSubmit={handleSubmit}>
                     {mode === "register" && (
                         <div>
                             <label className="block text-sm font-medium text-gray-900">Ime i prezime</label>
@@ -39,6 +76,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                                 type="text"
                                 required
                                 className="mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-base placeholder:text-gray-400 focus:border-indigo-600 focus:outline-none sm:text-sm"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
                             />
                         </div>
                     )}
@@ -49,6 +88,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                             type="email"
                             required
                             className="mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-base placeholder:text-gray-400 focus:border-indigo-600 focus:outline-none sm:text-sm"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
                         />
                     </div>
 
@@ -59,6 +100,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                             required
                             autoComplete={mode === "login" ? "current-password" : "new-password"}
                             className="mt-2 block w-full rounded-md border border-gray-300 bg-white px-3 py-1.5 text-base placeholder:text-gray-400 focus:border-indigo-600 focus:outline-none sm:text-sm"
+                            onChange={(e) => setPwd(e.target.value)}
+                            value={pwd}
                         />
                     </div>
 
