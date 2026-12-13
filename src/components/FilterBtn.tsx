@@ -6,8 +6,8 @@ export default function FilterBtn({
     setSubjectId
 }: {
     children: React.ReactNode;
-    sid: number | null;
-    setSubjectId: (value: number | null) => void
+    sid: string | null;
+    setSubjectId: (value: string | null) => void
 }) {
     return (
         <button className="rounded border p-3 transition" onClick={() => setSubjectId(sid)}>

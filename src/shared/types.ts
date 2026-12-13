@@ -1,13 +1,13 @@
 export interface FullSubjectDto {
-    id: number;
+    id: string;
     name: string;
     createdAt: Date;
 }
 
 export interface FullDeckDto {
-    id: number;
+    id: string;
     name: string;
     createdAt: Date;
-    subject: FullSubjectDto;
+    subjectId: string;
     cardsCount: number;
 }

@@ -4,8 +4,8 @@ import { FullSubjectDto } from "@/shared/types"
 type Props = {
     search: string;
     onSearch: (value: string) => void;
-    subjectId: number | null;
-    setSubjectId: (value: number | null) => void;
+    subjectId: string | null;
+    setSubjectId: (value: string | null) => void;
     subjects: FullSubjectDto[];
 }
 
@@ -21,7 +21,7 @@ export default function Sidebar({ search, onSearch, subjectId, setSubjectId, sub
                 <div className="flex flex-wrap gap-2 md:flex-col">
                     <FilterBtn sid={null} setSubjectId={setSubjectId}>Svi predmeti</FilterBtn>
                     {subjects.map((subject) =>
-                        <FilterBtn key={subject.id} sid={subject.id} setSubjectId={setSubjectId}>{subject.name}</FilterBtn>
+                        <FilterBtn key={subjectId} sid={subjectId} setSubjectId={setSubjectId}>{subject.name}</FilterBtn>
                     )}
                 </div>
             </div>
