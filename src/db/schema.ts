@@ -7,3 +7,18 @@ export const usersTable = pgTable("users", {
     createdAt: timestamp("created_at").defaultNow(),
 
 });
+
+//predmeti
+export const subjects = pgTable("subjects", {
+    id: uuid().primaryKey().defaultRandom(),
+    name: varchar().notNull(),
+    createdAt: timestamp("created_at").defaultNow()
+})
+
+//spilovi
+export const decks = pgTable("decks", {
+    id: uuid().primaryKey().defaultRandom(),
+    name: varchar().notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+    subjectId: uuid("subject_id").references(() => subjects.id).notNull(),
+})
